@@ -6,7 +6,7 @@
 #fadeValue{color:var(--pink);font-variant-numeric:tabular-nums}
 .fadeScale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:2px 0 18px}
 #hitOptions{border-radius:8px;padding:8px 14px 14px;background:#ffffff06}
-#hitChart,#hitSkin,#hitVolume{max-width:55%;min-width:120px}
+#hitChart,#hitSkin,#hitVolume,#hitSync{max-width:55%;min-width:120px}
 #preferences #hitOptions label{margin:8px 0}
 #audioPane #hitInfo{margin:8px 0 0}
 #audioPane .eqLabel{border-top:1px solid var(--line);padding-top:16px}

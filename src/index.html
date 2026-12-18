@@ -804,6 +804,11 @@
       <label>Сложность карты<select id="hitChart"></select></label>
       <label>Если нет звука карты<select id="hitSkin"><option value="">Встроенные звуки</option></select></label>
       <label>Громкость хитсаундов<input id="hitVolume" type="range" min="0" max="100" step="1" value="35"></label>
+      <label title="1:1 — громкость хитсаундов равна громкости музыки. Относительно — сохраняется разница между ними.">Синхронизация громкости с хитсаундами<select id="hitSync">
+        <option value="off">Выкл.</option>
+        <option value="linked">1:1</option>
+        <option value="relative">Относительно</option>
+      </select></label>
       <p id="hitInfo" role="status"></p>
     </div>
     <label class="eqLabel">Эквалайзер<input id="eqEnabled" type="checkbox" aria-controls="equalizer"></label>

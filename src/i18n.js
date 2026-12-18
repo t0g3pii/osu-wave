@@ -49,6 +49,9 @@ Last.fm пропустил запись.|Last.fm skipped a listen.|Last.fm が�
 Удары по таймингам карты. Для недостающих звуков используется скин.|Follows the beatmap timing. The skin supplies missing sounds.|マップに合わせて再生し、不足する音はスキンから補います。
 Сложность карты|Beatmap difficulty|マップの難易度
 Громкость хитсаундов|Hitsound volume|ヒットサウンド音量
+Синхронизация громкости с хитсаундами|Sync volume with hitsound volume|音量とヒットサウンド音量を同期
+Относительно|Relative|相対
+1:1 — громкость хитсаундов равна громкости музыки. Относительно — сохраняется разница между ними.|1:1 keeps the hitsound volume equal to the music volume. Relative keeps the gap between them.|1:1 はヒットサウンド音量を音楽の音量と同じにします。相対は両者の差を保ちます。
 Удары по таймингам карты. Для отсутствующих звуков используется встроенный набор.|Follows the beatmap timing. Missing samples use the built-in sounds.|マップに合わせて再生します。音源がない場合は内蔵音を使います。
 Нет объектов для этой сложности. Попробуйте обновить библиотеку.|No objects for this difficulty. Try refreshing the library.|この難易度にはオブジェクトがありません。ライブラリを更新してください。
 Выберите локальный трек с картой.|Choose a local song with a beatmap.|ローカルのマップ付き楽曲を選択してください。

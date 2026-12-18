@@ -1,6 +1,14 @@
+// Optional link between the music and hitsound volumes, both 0-100.
+// 'linked' mirrors the music level. 'relative' keeps the gap the user chose;
+// the result is clamped, but the gap itself is kept for when music rises again.
+function followHits(mode,music,hits,offset){
+  if(mode==='linked')return music
+  if(mode==='relative')return Math.min(100,Math.max(0,Math.round(music+offset)))
+  return hits
+}
 // An independent, optional percussion bus following the transport's source time.
 function createHitPlayer(audio,effects){
-  const enabled=$('hits'),volume=$('hitVolume'),chart=$('hitChart')
+  const enabled=$('hits'),volume=$('hitVolume'),chart=$('hitChart'),link=$('hitSync')
   const voices=sound.percussion()
   const fallback=new Map(),choices=new Map()
   const skin=$('hitSkin')
@@ -16,6 +24,24 @@ function createHitPlayer(audio,effects){
   }
   enabled.checked=localStorage.waveHits==='on'
   if(localStorage.waveHitVolume!=null)volume.value=localStorage.waveHitVolume
+  link.value=['linked','relative'].includes(localStorage.waveHitSync)?localStorage.waveHitSync:'off'
+  let offset=Number(localStorage.waveHitOffset)||0,following=false
+  const musicLevel=()=>Math.round(audio.volume*100)
+  function setHits(value){
+    if(+volume.value===value)return
+    following=true
+    try{
+      volume.value=value
+      volume.dispatchEvent(new Event('input'))
+    }finally{following=false}
+  }
+  function follow(){
+    if(link.value!=='off')setHits(followHits(link.value,musicLevel(),+volume.value,offset))
+  }
+  function rememberOffset(){
+    offset=+volume.value-musicLevel()
+    localStorage.waveHitOffset=offset
+  }
   $('hitOptions').hidden=!enabled.checked
   let source='',song,revision=0,abort,context,output,timer,data,cursor=0,loaded=false
   function stop(){
@@ -159,6 +185,17 @@ function createHitPlayer(audio,effects){
   volume.oninput=()=>{
     localStorage.waveHitVolume=volume.value
     level()
+    if(following)return
+    // A manual change moves the music in 1:1 mode and sets a new gap in relative mode.
+    if(link.value==='linked'&&musicLevel()!==+volume.value){
+      $('volume').value=volume.value
+      $('volume').oninput()
+    }else if(link.value==='relative')rememberOffset()
+  }
+  link.onchange=()=>{
+    localStorage.waveHitSync=link.value
+    if(link.value==='relative')rememberOffset()
+    follow()
   }
   enabled.onchange=()=>{
     skins=null
@@ -168,7 +205,10 @@ function createHitPlayer(audio,effects){
   }
   for(const name of ['pause','waiting','seeking','emptied','ended'])audio.addEventListener(name,stop)
   for(const name of ['playing','seeked','ratechange'])audio.addEventListener(name,sync)
-  audio.addEventListener('volumechange',level)
+  audio.addEventListener('volumechange',()=>{
+    follow()
+    level()
+  })
   window.addEventListener('wave-skins',async event=>{
     skins=null
     catalogRevision++
@@ -189,3 +229,4 @@ function createHitPlayer(audio,effects){
     refresh()
   }}
 }
+if(typeof module!=='undefined')module.exports={followHits}

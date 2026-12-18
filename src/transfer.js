@@ -47,7 +47,7 @@ function createTransfer(music,shortcuts,sound,capsule){
       return [[JSON.stringify([key[0],safe(key[1]),safe(key[2])]),{title:safe(value.title),language:safe(value.language,40),translations}]]
     })
     return {
-      ...fields(p,'design lang order speed customRate keepPitch ncDrums waveHits waveHitVolume waveLyricMode originalTitles originalArtists'),
+      ...fields(p,'design lang order speed customRate keepPitch ncDrums waveHits waveHitVolume waveHitSync waveHitOffset waveLyricMode originalTitles originalArtists'),
       appearance:fields(p.appearance,'customCursor spin grain dots powerSave animations motionChosen'),
       miniDisplay:fields(p.miniDisplay,'auto delay text position opacity width alpha'),
       capsuleDisplay:capsule.read(p.capsuleDisplay),keys,
@@ -89,7 +89,7 @@ function createTransfer(music,shortcuts,sound,capsule){
   function pack(storage,library){
     const get=(k,fallback)=>storage[k]?JSON.parse(storage[k]):fallback
     const settings={}
-    for(const k of 'design lang order speed customRate keepPitch ncDrums waveHits waveHitVolume waveLyricMode originalTitles originalArtists'.split(' '))settings[k]=storage[k]
+    for(const k of 'design lang order speed customRate keepPitch ncDrums waveHits waveHitVolume waveHitSync waveHitOffset waveLyricMode originalTitles originalArtists'.split(' '))settings[k]=storage[k]
     for(const k of 'appearance miniDisplay capsuleDisplay keys waveCursor waveRecordLabel waveSound wavePitch designs waveNames'.split(' '))settings[k]=get(k,undefined)
     const byId=new Map(),previews=get('previewLikes',{})
     for(const t of library)for(const r of music.copies(t)){

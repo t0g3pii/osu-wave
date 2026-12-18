@@ -5,6 +5,7 @@ const {playbackRate,createSegment}=require('../src/playback.js')
 const sound=require('../src/sound.js')
 const pitch=require('../src/pitch.js')
 const createOrder=require('../src/play-order.js')
+const {followHits}=require('../src/hit-player.js')
 
 test('Pitch distinguishes recordings and an explicit zero overrides the global shift',()=>{
   const a={mapId:22,setId:7,audio:'file:///one.mp3'},b={...a,mapId:23,audio:'file:///two.mp3'}
@@ -391,4 +392,13 @@ test('Playback speed does not move the loop in the audio source, seeking past B 
   audio.duration=NaN
   audio.dispatchEvent(new Event('durationchange'))
   assert.equal(loop.active(),false)
+})
+
+test('Hitsound volume follows music 1:1 or keeps the chosen gap',()=>{
+  assert.equal(followHits('off',40,80,0),80)
+  assert.equal(followHits('linked',70,35,0),70)
+  assert.equal(followHits('relative',40,80,-20),20)
+  assert.equal(followHits('relative',10,80,-20),0)
+  assert.equal(followHits('relative',100,0,-20),80)
+  assert.equal(followHits('relative',90,50,30),100)
 })
