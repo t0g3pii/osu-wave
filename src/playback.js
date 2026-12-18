@@ -321,4 +321,14 @@ function outputRenderer(){
   }
 }
 
-if(typeof module!=='undefined')module.exports={playbackRate,createSegment}
+// The OS media timeline (Windows SMTC, MPRIS, macOS Now Playing) needs the
+// position in source seconds plus the rate, so other apps can follow along.
+// Returns null when there is nothing to report.
+function mediaPosition(audio,loaded){
+  const duration=audio.duration
+  if(!loaded||!Number.isFinite(duration)||duration<=0)return null
+  const rate=Number.isFinite(audio.playbackRate)&&audio.playbackRate>0?audio.playbackRate:1
+  const position=Math.min(duration,Math.max(0,Number(audio.currentTime)||0))
+  return {duration,playbackRate:rate,position}
+}
+if(typeof module!=='undefined')module.exports={playbackRate,createSegment,mediaPosition}

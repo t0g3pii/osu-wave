@@ -687,6 +687,24 @@ function publish(){
     volume:audio.muted?0:Math.round(audio.volume*100)
   })
 }
+// Several <audio> elements back one transport, so Chromium cannot infer the
+// timeline for the OS media session on its own. Report it explicitly: on every
+// state change, and about once a second while playing to correct drift.
+let positionSent=0
+function publishPosition(event){
+  const session=navigator.mediaSession
+  if(!session?.setPositionState)return
+  const now=performance.now()
+  if(event?.type==='timeupdate'&&now-positionSent<1000)return
+  positionSent=now
+  try{
+    const state=mediaPosition(audio,!!current)
+    if(state)session.setPositionState(state)
+    else session.setPositionState()
+  }catch{ /* Invalid intermediate states during a track change. */ }
+}
+for(const name of ['play','pause','playing','seeked','ratechange','durationchange','loadedmetadata','timeupdate','emptied','ended'])
+  audio.addEventListener(name,publishPosition)
 $('animations').addEventListener('input',publish)
 $('defaults').addEventListener('click',publish)
 async function start(){

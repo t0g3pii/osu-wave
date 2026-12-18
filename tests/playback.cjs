@@ -1,7 +1,7 @@
 const test=require('node:test')
 const assert=require('node:assert/strict')
 const {createAudioOutput,outputList}=require('../src/audio-output.js')
-const {playbackRate,createSegment}=require('../src/playback.js')
+const {playbackRate,createSegment,mediaPosition}=require('../src/playback.js')
 const sound=require('../src/sound.js')
 const pitch=require('../src/pitch.js')
 const createOrder=require('../src/play-order.js')
@@ -391,4 +391,12 @@ test('Playback speed does not move the loop in the audio source, seeking past B 
   audio.duration=NaN
   audio.dispatchEvent(new Event('durationchange'))
   assert.equal(loop.active(),false)
+})
+
+test('The OS media timeline gets source position, duration and rate',()=>{
+  assert.deepEqual(mediaPosition({duration:180,currentTime:42.5,playbackRate:1},true),{duration:180,playbackRate:1,position:42.5})
+  assert.deepEqual(mediaPosition({duration:180,currentTime:60,playbackRate:1.5},true),{duration:180,playbackRate:1.5,position:60})
+  assert.deepEqual(mediaPosition({duration:180,currentTime:181,playbackRate:0},true),{duration:180,playbackRate:1,position:180})
+  assert.equal(mediaPosition({duration:NaN,currentTime:0,playbackRate:1},true),null)
+  assert.equal(mediaPosition({duration:180,currentTime:10,playbackRate:1},false),null)
 })
