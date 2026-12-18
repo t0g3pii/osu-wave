@@ -94,6 +94,8 @@ ipcMain.handle('backup-v2',(event,data)=>{
 const {createChecker,buildLabel,createUpdateAlerts}=require('./updates.cjs')
 const openRelease=()=>shell.openExternal('https://github.com/tohrumeow/osu-wave/releases/latest')
 let updateAlerts
+// Gives the Windows media flyout and session readers the name osu!wave.
+require('./app-identity.cjs').register(app,shell,process.env.OSUWAVE_LAUNCHER)
 const startup=require('./startup.cjs').create(app,process.env.OSUWAVE_LAUNCHER)
 ipcMain.handle('startup',(event,enabled,view)=>{
   if(!trusted(event))return {supported:false}

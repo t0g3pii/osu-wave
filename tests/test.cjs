@@ -1996,6 +1996,29 @@ test('media artwork is a small JPEG data URL of a known local cover only',async 
   assert.equal(await thumbnail(track,cover,images),null)
 })
 
+test('Windows media sessions get a named Start menu shortcut with a fixed app ID',t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'wave-identity-'))
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}))
+  const {id,shortcut,register}=require('../src/app-identity.cjs')
+  const launcher=path.join(dir,'osu!wave V2.exe')
+  fs.writeFileSync(launcher,'')
+  let ids=[],written=[]
+  const app=(packaged)=>({isPackaged:packaged,getAppPath:()=>path.join(dir,'repo'),getPath:()=>dir,setAppUserModelId:v=>ids.push(v)})
+  const shell={readShortcutLink:()=>assert.fail('no shortcut yet'),writeShortcutLink:(...a)=>{written.push(a);return true}}
+  assert.deepEqual(shortcut(app(true),launcher,'C:\\app\\osu-wave.exe'),
+    {target:launcher,args:'',icon:launcher,iconIndex:0,appUserModelId:id,description:'osu!wave'})
+  const dev=shortcut(app(false),undefined,'C:\\electron.exe')
+  assert.equal(dev.target,'C:\\electron.exe')
+  assert.equal(dev.args,'"'+path.join(dir,'repo')+'"')
+  assert.equal(register(app(true),shell,launcher,'linux'),false)
+  assert.deepEqual(ids,[])
+  assert.equal(register(app(true),shell,launcher,'win32'),true)
+  assert.deepEqual(ids,[id])
+  assert.equal(written[0][0],path.join(dir,'Microsoft','Windows','Start Menu','Programs','osu!wave.lnk'))
+  assert.equal(written[0][1],'create')
+  assert.equal(written[0][2].appUserModelId,id)
+})
+
 test('site login persists immediately and stays linked if public collections fail',async t=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'wave-login-'))
   t.after(()=>fs.rmSync(dir,{recursive:true,force:true}))
