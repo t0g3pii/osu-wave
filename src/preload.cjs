@@ -28,6 +28,7 @@ contextBridge.exposeInMainWorld('player',{
   profile:key=>ipc.invoke('profile',key),
   identity:(action,value)=>ipc.invoke('identity',action,value),
   saveCover:(audio,cover)=>ipc.invoke('save-cover',audio,cover),
+  mediaArtwork:(audio,cover)=>ipc.invoke('media-artwork',audio,cover),
   startup:(enabled,view)=>ipc.invoke('startup',enabled,view),
   hitSkins:()=>ipc.invoke('hit-skins'),
   hits:(audio,index,skin)=>ipc.invoke('hit-objects',audio,index,skin),

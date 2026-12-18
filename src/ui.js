@@ -675,9 +675,16 @@ function publish(){
   if(navigator.mediaSession){
     const session=navigator.mediaSession
     const title=music.title(current),artist=music.artist(current)
-    if(!current)session.metadata=null
-    else if(typeof MediaMetadata!=='undefined'&&(session.metadata?.title!==title||session.metadata?.artist!==artist)){
-      session.metadata=new MediaMetadata({title,artist})
+    if(!current){
+      session.metadata=null
+      metadataKey=undefined
+      metadataRevision++
+    }else if(typeof MediaMetadata!=='undefined'){
+      const key=title+'\n'+artist+'\n'+(current.cover||'')
+      if(key!==metadataKey){
+        metadataKey=key
+        publishMetadata(current,title,artist)
+      }
     }
     session.playbackState=!current?'none':audio.paused?'paused':'playing'
   }
@@ -705,6 +712,36 @@ function publishPosition(event){
 }
 for(const name of ['play','pause','playing','seeked','ratechange','durationchange','loadedmetadata','timeupdate','emptied','ended'])
   audio.addEventListener(name,publishPosition)
+// The OS media session does not accept file:// artwork, so local covers are
+// sent as a small JPEG data URL made by the main process. Title, artist and
+// cover go out in one update, since apps that read the session may not pick up
+// a cover that arrives later. Recent covers are cached and the next track's
+// cover is prepared ahead, so a crossfade hands over without a gap.
+// var: publish() can run before this line during startup.
+var metadataKey,metadataRevision=0,artworkCache=new Map()
+function loadArtwork(track){
+  const cover=track?.cover||''
+  if(cover.startsWith('https://'))return Promise.resolve([{src:cover}])
+  if(!cover.startsWith('file:')||!player.mediaArtwork)return Promise.resolve([])
+  if(!artworkCache.has(cover)){
+    artworkCache.set(cover,player.mediaArtwork(track.audio,cover).then(image=>image?.src?[image]:[],()=>[]))
+    while(artworkCache.size>8)artworkCache.delete(artworkCache.keys().next().value)
+  }
+  return artworkCache.get(cover)
+}
+async function publishMetadata(track,title,artist){
+  const revision=++metadataRevision,session=navigator.mediaSession
+  const artwork=await Promise.race([loadArtwork(track),new Promise(done=>setTimeout(done,1500,null))])
+  if(revision!==metadataRevision||track!==current)return
+  try{session.metadata=new MediaMetadata({title,artist,artwork:artwork||[]})}
+  catch{session.metadata=new MediaMetadata({title,artist})}
+  // Only after a timeout: add the cover once it is ready.
+  if(!artwork)loadArtwork(track).then(late=>{
+    if(revision===metadataRevision&&late.length&&session.metadata)try{session.metadata.artwork=late}catch{}
+  })
+  const next=lineup.nextTrack()
+  if(next&&next!==track)loadArtwork(next)
+}
 $('animations').addEventListener('input',publish)
 $('defaults').addEventListener('click',publish)
 async function start(){

@@ -23,4 +23,20 @@ async function save(track,cover,choose){
   if(path.resolve(destination).toLowerCase()!==source.toLowerCase())await fs.copyFile(source,destination)
   return 'saved'
 }
-module.exports={save,format}
+// A small JPEG data URL of a local cover for the OS media session, which does
+// not accept file:// artwork. Same source checks as save().
+async function thumbnail(track,cover,images,size=512){
+  if(!track?.cover||track.cover!==cover||!cover.startsWith('file:///'))return null
+  const source=fileURLToPath(cover)
+  if((await fs.stat(source)).size>32*1024*1024)return null
+  const bytes=await fs.readFile(source)
+  if(!['jpg','png'].includes(format(bytes)))return null
+  let image=images.createFromBuffer(bytes)
+  if(image.isEmpty())return null
+  const {width,height}=image.getSize()
+  const scale=Math.min(1,size/Math.max(width,height))
+  const w=Math.max(1,Math.round(width*scale)),h=Math.max(1,Math.round(height*scale))
+  if(scale<1)image=image.resize({width:w,height:h,quality:'good'})
+  return {src:'data:image/jpeg;base64,'+image.toJPEG(85).toString('base64'),sizes:w+'x'+h,type:'image/jpeg'}
+}
+module.exports={save,format,thumbnail}

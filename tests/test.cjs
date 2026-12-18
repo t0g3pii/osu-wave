@@ -1974,6 +1974,28 @@ test('cover export preserves exact bytes from extensionless lazer files and reje
   assert.equal(format(Buffer.from('invalid')),undefined)
 })
 
+test('media artwork is a small JPEG data URL of a known local cover only',async t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'wave-artwork-'))
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}))
+  const {thumbnail}=require('../src/cover.cjs')
+  const src=path.join(dir,'bg.jpg'),cover=require('node:url').pathToFileURL(src).href
+  fs.writeFileSync(src,Buffer.from('ffd8ffe000104a464946','hex'))
+  let resized
+  const images={createFromBuffer:()=>({
+    isEmpty:()=>false,getSize:()=>({width:1920,height:1080}),
+    resize:size=>{resized=size;return {toJPEG:q=>Buffer.from('jpeg'+q)}},
+    toJPEG:()=>assert.fail('not resized')
+  })}
+  const track={cover}
+  assert.deepEqual(await thumbnail(track,cover,images),
+    {src:'data:image/jpeg;base64,'+Buffer.from('jpeg85').toString('base64'),sizes:'512x288',type:'image/jpeg'})
+  assert.deepEqual(resized,{width:512,height:288,quality:'good'})
+  assert.equal(await thumbnail(track,cover+'x',images),null)
+  assert.equal(await thumbnail({cover:'https://a/b.jpg'},'https://a/b.jpg',images),null)
+  fs.writeFileSync(src,'not an image')
+  assert.equal(await thumbnail(track,cover,images),null)
+})
+
 test('site login persists immediately and stays linked if public collections fail',async t=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'wave-login-'))
   t.after(()=>fs.rmSync(dir,{recursive:true,force:true}))

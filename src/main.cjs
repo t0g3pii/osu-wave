@@ -225,6 +225,10 @@ ipcMain.handle('save-cover',async(event,audio,cover)=>{
     })
   }catch{return 'error'}
 })
+ipcMain.handle('media-artwork',async(event,audio,cover)=>{
+  if(!trusted(event))return null
+  try{return await require('./cover.cjs').thumbnail(libraryIndex.get(audio),cover,nativeImage)}catch{return null}
+})
 let hitSkins=new Map()
 ipcMain.handle('hit-skins',async event=>{
   if(!trusted(event))return []
