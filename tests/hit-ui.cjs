@@ -100,6 +100,28 @@ async function check({js,until,delay,source,tracks,local}){
   }
   await js("$('hits').click();changeVolume(window.musicBeforeTest*100)")
   assert.equal(await js('localStorage.waveHits'),'off')
+  // 1:1 sync: moving the hitsound slider while muted sets the music level
+  // but must not unmute the music.
+  assert.deepEqual(await js(`(()=>{
+    const link=$('hitSync'),hits=$('hitVolume'),before=[link.value,hits.value,$('volume').value]
+    link.value='linked'
+    link.onchange()
+    const linked=hits.value===$('volume').value
+    $('mute').click()
+    hits.value=25
+    hits.dispatchEvent(new Event('input'))
+    const muted=[audio.muted,$('volume').value,Math.round(audio.volume*100),localStorage.volume,localStorage.waveHitVolume]
+    $('mute').click()
+    const unmuted=[audio.muted,hits.value,$('volume').value]
+    link.value=before[0]
+    link.onchange()
+    hits.value=before[1]
+    hits.oninput()
+    changeVolume(before[2])
+    const restored=localStorage.waveHitSync===before[0]&&hits.value===before[1]&&$('volume').value===before[2]&&!audio.muted
+    return {linked,muted,unmuted,restored}
+  })()`),{linked:true,muted:[true,'25',25,'25','25'],unmuted:[false,'25','25'],restored:true})
+  console.log('PASS · 1:1 hitsound sync keeps muted music muted')
   assert.ok(local?seen>0:seen===4)
 }
 module.exports={fixture,check}

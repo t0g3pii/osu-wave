@@ -7,7 +7,7 @@ function followHits(mode,music,hits,offset){
   return hits
 }
 // An independent, optional percussion bus following the transport's source time.
-function createHitPlayer(audio,effects){
+function createHitPlayer(audio,effects,setMusicVolume){
   const enabled=$('hits'),volume=$('hitVolume'),chart=$('hitChart'),link=$('hitSync')
   const voices=sound.percussion()
   const fallback=new Map(),choices=new Map()
@@ -187,10 +187,9 @@ function createHitPlayer(audio,effects){
     level()
     if(following)return
     // A manual change moves the music in 1:1 mode and sets a new gap in relative mode.
-    if(link.value==='linked'&&musicLevel()!==+volume.value){
-      $('volume').value=volume.value
-      $('volume').oninput()
-    }else if(link.value==='relative')rememberOffset()
+    // Mute stays as it is: only the mute button and the music slider change it.
+    if(link.value==='linked'&&musicLevel()!==+volume.value)setMusicVolume(+volume.value)
+    else if(link.value==='relative')rememberOffset()
   }
   link.onchange=()=>{
     localStorage.waveHitSync=link.value

@@ -31,7 +31,7 @@ const fav=new Set(JSON.parse(localStorage.favorites||'[]'))
 const previewLikes=JSON.parse(localStorage.previewLikes||'{}')
 const speeds={ht:.75,nm:1,dt:1.5,nc:1.5,dc:.75,custom:playbackRate(localStorage.customRate)}
 const nightcore=createNightcore(audio,$('drums'),()=>outputs.effects())
-const hitPlayer=createHitPlayer(audio,()=>outputs.effects())
+const hitPlayer=createHitPlayer(audio,()=>outputs.effects(),setMusicVolume)
 const outputs=createAudioOutput({
   audio,media:navigator.mediaDevices,storage:localStorage,makeContext:()=>new AudioContext(),
   canRoute:typeof AudioContext!=='undefined'&&typeof AudioContext.prototype.setSinkId==='function',
@@ -812,11 +812,19 @@ if(localStorage.waveMusicVolume!=null){
   localStorage.removeItem('waveMusicVolume')
 }
 $('volume').value=localStorage.volume??40
-$('volume').oninput=()=>{
+// Sets the music level without touching mute. Linked controls (the 1:1
+// hitsound sync) use this, so they never bring muted music back.
+function setMusicVolume(value){
+  $('volume').value=value
   audio.volume=$('volume').value/100
   localStorage.volume=$('volume').value
-  audio.muted=false
   paint($('volume'))
+  drawSound()
+}
+// Moving the volume slider itself still unmutes, as before.
+$('volume').oninput=()=>{
+  setMusicVolume($('volume').value)
+  audio.muted=false
   drawSound()
 }
 $('volume').oninput()
